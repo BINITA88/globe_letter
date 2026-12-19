@@ -68,14 +68,14 @@
       <small>languages</small>
       <b class="lang"><span id="lang">0</span><em>/ 189</em></b>
     </div>
-    <div class="quote" id="quote"><p>Every country says it differently.<br>Every heart means the same.</p></div>
+    <div class="quote" id="quote"><p>Every word is a blessing.<br>Every heart says the same.</p></div>
   </div>
   <div class="tabs">
     <span id="t0" class="on">land</span><span id="t1">words</span><span id="t2">fly-in</span><span id="t3">quote</span>
     <span class="time" id="time">00:00 / 00:24</span>
   </div>
 </div>
-<div class="cap"><div>pov: i wrote "i love you" 23,733 times...</div><div>and it became the world</div></div>
+<div class="cap"><div>pov: i wrote 23,733 blessings for Pratima...</div><div>and it became the world</div></div>
 
 <script>
 (()=>{
@@ -136,7 +136,12 @@ const isLand=(lat,lon)=>{const x=Math.min(MW-1,Math.max(0,Math.floor((lon+180)*4
 /* ---------- phrases by region ---------- */
 const R=(a)=>a[(Math.random()*a.length)|0];
 const NA_US=['I love you','I love you','I love you','I love you','I love you','Techihila','Kisakihitin','Gizaagi\'in','Gvgeyu\'i','Ayóo\'áníínísh\'ní','I love you'];
+const WORDS=['Pratima','Pratima','Pratima','प्रतिमा','प्रतिमा','Lovely','Blessings','God bless you','Be blessed','Beautiful soul','Pure heart','You are loved','Stay blessed','Shine bright','Pratima, lovely',
+ 'आशीर्वाद','शुभकामना','माया','मायालु','सुन्दर','प्रेम','धेरै माया','तिमी सुन्दर छौ','भगवान भला गरून्','खुसी रहो','जय होस्','शुभ दिन','म तिमीलाई माया गर्छु','I love you','Love & light','Forever lovely','सधैं खुसी','आशिर्वाद छ'];
 function phrase(lat,lon){
+  return R(WORDS);
+}
+function phraseOld(lat,lon){
   if(lon<-30&&lon>-170&&lat>12){
     if(lat>58&&lon>-75&&lon<-15) return R(['Asavakit','Asavakit','I love you']);
     if(lat<24) return R(['Te amo','Te amo','Te amo','Te quiero','Te amo','Mi amor']);
@@ -196,8 +201,8 @@ function phrase(lat,lon){
 /* ---------- build sphere points ---------- */
 const pts=[]; const FR=.036;
 const PAL=['#ffe3ee','#ffc2d8','#ff8fb7','#ff5c98','#e6317a','#ff7bab','#f7c6da'];
-const FONT_I='italic 20px "Playfair Display",Georgia,"Times New Roman","Noto Sans",serif';
-const FONT_U='20px "Playfair Display",Georgia,"Times New Roman","Noto Sans",serif';
+const FONT_I='italic 20px "Playfair Display",Georgia,"Times New Roman","Noto Sans","Nirmala UI","Noto Sans Devanagari",serif';
+const FONT_U='20px "Playfair Display",Georgia,"Times New Roman","Noto Sans","Nirmala UI","Noto Sans Devanagari",serif';
 function buildPts(){
   const mctx=document.createElement('canvas').getContext('2d');
   for(let lat=-60;lat<=82;lat+=FR/D){
