@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>i_love_you_globe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;1,400&family=Noto+Sans:wght@400&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000;overflow:hidden}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:"JetBrains Mono",Consolas,Menlo,monospace;color:#e9e4ee;
+    --w:min(480px,94vw,calc((100vh - 110px) * 0.82))}
+  .win{width:var(--w);background:transparent;border:none;border-radius:0;overflow:hidden;
+    box-shadow:none;position:relative}
+  .bar{height:calc(var(--w)*.083);display:flex;align-items:center;padding:0 calc(var(--w)*.027);
+    border:none;background:transparent;position:relative}
+  .dots{display:flex;gap:calc(var(--w)*.0165)}
+  .dots i{width:calc(var(--w)*.0215);height:calc(var(--w)*.0215);border-radius:50%;display:block}
+  .dots i:nth-child(1){background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+  .title{position:absolute;left:0;right:0;text-align:center;font-size:calc(var(--w)*.02);font-weight:600;left:-8%;color:#d9d3df;pointer-events:none}
+  .handle{margin-left:auto;font-size:calc(var(--w)*.0165);color:#8d8697;z-index:1}
+  .view{position:relative;width:100%;aspect-ratio:480/470;background:transparent}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent),linear-gradient(to bottom,transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent),linear-gradient(to bottom,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
+  .hud{position:absolute;left:calc(var(--w)*.027);top:calc(var(--w)*.027);padding:calc(var(--w)*.012) calc(var(--w)*.02);
+    border-radius:8px;background:rgba(14,10,18,.55);backdrop-filter:blur(3px)}
+  .hud small{display:block;font-size:calc(var(--w)*.0195);color:#9a93a6;margin-top:calc(var(--w)*.004)}
+  .hud small:first-child{margin-top:0}
+  .hud b{font-size:calc(var(--w)*.0625);line-height:1.12;color:#fff;font-weight:700;letter-spacing:-.01em}
+  .hud b em{font-style:normal;font-size:calc(var(--w)*.0215);color:#8d8697;font-weight:400;margin-left:calc(var(--w)*.012)}
+  .hud b.lang{color:#ff6fa8}
+  .quote{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
+    opacity:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 62%,rgba(8,4,12,.78) 0%,rgba(8,4,12,.35) 45%,rgba(8,4,12,0) 75%)}
+  .quote p{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-style:italic;color:#d8d0dc;
+    font-size:calc(var(--w)*.0415);line-height:1.35;margin-top:calc(var(--w)*.38);text-shadow:0 0 12px #000}
+  .tabs{height:calc(var(--w)*.083);display:flex;align-items:center;gap:calc(var(--w)*.032);padding:0 calc(var(--w)*.04);
+    border:none;background:transparent;font-size:calc(var(--w)*.0215);color:#6f6978}
+  .tabs span{display:flex;align-items:center;gap:calc(var(--w)*.0095);transition:color .3s}
+  .tabs span:before{content:"";width:calc(var(--w)*.0185);height:calc(var(--w)*.0185);border-radius:50%;background:#4a4553;transition:.3s}
+  .tabs span.on{color:#f1ecf4;font-weight:700}
+  .tabs span.on:before{background:#ff4d7e;box-shadow:0 0 8px #ff4d7e}
+  .tabs .time{margin-left:auto;color:#a8a1b2}.tabs .time:before{display:none}
+  .cap{width:var(--w);text-align:center;padding-top:calc(var(--w)*.045);font-family:"Noto Sans","Segoe UI",system-ui,sans-serif;
+    font-weight:700;font-size:calc(var(--w)*.0345);line-height:1.38;color:#fff}
+  .cap div:last-child{color:#ff9cc2}
+  .bar,.hud,.tabs{display:none!important}
+  .win{position:fixed!important;inset:0;width:auto!important;height:auto!important;overflow:visible}
+  .view{position:absolute!important;inset:0;width:100%!important;height:100%!important;aspect-ratio:auto!important}
+  canvas{-webkit-mask-image:none!important;mask-image:none!important}
+  .cap{position:fixed;left:0;right:0;bottom:2.5vh;margin:0 auto;z-index:2;padding:0}
+  .quote p{margin-top:0;position:absolute;bottom:16vh}
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="bar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="title">i_love_you_globe — Three.js + Python</div>
+    <div class="handle">@shubham_bramhane16</div>
+  </div>
+  <div class="view">
+    <canvas id="c"></canvas>
+    <div class="hud">
+      <small>sentences</small>
+      <b><span id="sent">0</span><em>/ 23,733</em></b>
+      <small>languages</small>
+      <b class="lang"><span id="lang">0</span><em>/ 189</em></b>
+    </div>
+    <div class="quote" id="quote"><p>Every country says it differently.<br>Every heart means the same.</p></div>
+  </div>
+  <div class="tabs">
+    <span id="t0" class="on">land</span><span id="t1">words</span><span id="t2">fly-in</span><span id="t3">quote</span>
+    <span class="time" id="time">00:00 / 00:24</span>
+  </div>
+</div>
+<div class="cap"><div>pov: i wrote "i love you" 23,733 times...</div><div>and it became the world</div></div>
+
+<script>
+(()=>{
+const D=Math.PI/180, TAU=Math.PI*2, DUR=24;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+const lerp=(a,b,t)=>a+(b-a)*t;
+
+/* ---------- rough world land polygons [lon,lat] ---------- */
+const LAND=[
+ // North + Central America
+ [[-168,66],[-162,70],[-156,71.5],[-141,70],[-128,70],[-115,68],[-95,72],[-85,70],[-82,66],[-94,60],[-93,57],[-82,55],[-79,52],[-78,58],[-77,62],[-70,60],[-65,60],[-61,56],[-56,52],[-60,48],[-65,49],[-66,45],[-70,43],[-70,41.5],[-74,40],[-76,37],[-76,35],[-81,31],[-80,26],[-81,25],[-83,29],[-85,30],[-89,30],[-94,29.5],[-97,27],[-97.5,22],[-96,19],[-94,18],[-91,19],[-90,21],[-87,21],[-88,16],[-84,15.5],[-83,11],[-80,9],[-77.5,8.5],[-79,7.5],[-82,8],[-85,10],[-87,13],[-92,14.5],[-96,15.5],[-100,17],[-105,20],[-106,23],[-109,26],[-112,29.5],[-114.7,31.7],[-114,29],[-110.5,24],[-112,25],[-115,28.5],[-117,32.5],[-120.5,34.5],[-124,40],[-124,46],[-123,49],[-127,51],[-130,55],[-135,58],[-140,60],[-148,60.5],[-152,58],[-158,56.5],[-163,55],[-158,58],[-162,60],[-166,62],[-165,64]],
+ [[-73,78],[-60,82],[-30,83.5],[-18,80],[-20,72],[-24,69],[-40,65],[-44,60],[-50,62],[-54,67],[-58,75]],
+ [[-80,73],[-68,70],[-62,67],[-65,63],[-75,65],[-80,70]],
+ [[-118,73],[-105,73],[-100,69],[-115,69]],
+ [[-24,65.5],[-14,66],[-14,64.5],[-22,63.5]],
+ [[-85,22],[-80,23],[-74,20],[-78,20]],
+ [[-74,19.8],[-69,19.8],[-68.5,18.3],[-72,18]],
+ // South America
+ [[-77.5,8.5],[-72,12],[-64,10.5],[-60,8.5],[-52,5],[-50,0],[-44,-2.5],[-35,-5],[-35,-9],[-39,-14],[-41,-22],[-48,-26],[-53,-34],[-58,-35],[-57,-38],[-62,-39],[-65,-42],[-67,-46],[-69,-51],[-68.5,-55],[-72,-53],[-75,-48],[-73,-40],[-71.5,-30],[-70.5,-18],[-76,-14],[-81,-6],[-80,-2],[-79.5,1.5],[-78,3],[-77,7]],
+ // Africa + Madagascar
+ [[-17,21],[-16,28],[-10,30],[-6,35.8],[10,37],[11,33],[20,31],[25,32],[32,31.3],[34,28],[37,22],[39,16],[43,12],[51,12],[51,10],[48,5],[41,-2],[40,-10],[40.5,-15],[35,-20],[35.5,-25],[32.5,-28.5],[28,-33],[20,-34.8],[18,-32],[14.5,-23],[12,-17],[13.5,-11],[12,-5],[9,-1],[9.5,4],[5,5.5],[-2,5],[-8,4.5],[-13,8],[-17,14.5]],
+ [[44,-25],[47,-25],[50,-15],[49,-12],[44,-17]],
+ // Eurasia
+ [[-9,37],[-9,43],[-2,43.5],[-1.5,46],[-4.5,48.5],[-1.5,49.5],[2,51],[4,52],[8,54],[8.5,57],[10.5,57.5],[10.5,54.5],[14,54],[19,54.5],[21,57],[24,57.5],[24,59.5],[30,60],[22.5,60],[21.5,63],[25,65.5],[22,65.8],[17.5,62.5],[19,59.5],[16.5,57],[13,55.5],[11,59],[8,58],[5,59.5],[5,62],[11,65],[15,68.5],[20,70],[28,71],[33,69.5],[41,67],[35,66],[40,64.5],[44,66],[44,68.5],[54,68.5],[60,69.5],[68,69],[68,73],[80,73],[87,75],[100,77.5],[113,74],[130,71],[140,72.5],[160,70],[170,70],[180,69],[180,65],[177,62.5],[170,60],[163,59.5],[163,56],[156,51],[156,57],[160,61],[155,59.5],[143,59],[137,54],[141,53],[140,48],[133,43],[130,42.5],[129,37],[126.5,34.5],[126,37.5],[125,40],[121.5,39],[122,37],[119,37],[119,35],[122,31.5],[121.5,28],[119,25],[114,22.5],[110,21],[108,21.5],[106,19],[108,15],[109,12],[105,8.8],[100.5,13.5],[100,8.5],[103.5,1.5],[101,3],[98.5,8],[98,16],[94.5,16.5],[94,19],[91.5,22.5],[87,21.5],[80,15.5],[80,10],[77,8],[73,16],[72,21],[67,24.5],[62,25],[57,25.5],[56,27],[52,28],[48.5,30],[50,26],[54,24.2],[56.5,26],[59.5,22.5],[55,17],[52,16],[43,13],[39,21],[35,28],[34.5,31],[36,34],[36,36.5],[30,36.3],[27,37.5],[26,40],[23.5,40],[24,37.8],[22,36.5],[21,38.5],[19.5,41.5],[13.5,45.5],[12.3,44.5],[18.5,40],[16,38],[15.7,40],[12,41.5],[8.5,44.4],[3.5,43.3],[0,38.7],[-2,36.7],[-5.5,36]],
+ [[-5.5,50],[1.5,51],[1.7,52.8],[-0.5,54],[-2,56],[-2,57.7],[-4,58.6],[-6,57.5],[-5,55],[-3,54.5],[-4.5,53],[-5,51.8]],
+ [[-10,52],[-6,52],[-6,54.5],[-8,55],[-10,54]],
+ [[130,31],[132,34],[135,34],[140,35],[141,38],[141.5,41],[140,40],[139.5,38],[136.5,37],[133,35.5],[130.5,33.5]],
+ [[140,42],[145,43.5],[142,45.5],[140.5,43]],
+ [[95,5.5],[98,4],[104,-1],[106,-3],[104,-5.8],[101,-3],[96,2]],
+ [[109,1.5],[111,1.5],[117,7],[119,5],[118,1],[116,-4],[111,-3],[110,-1]],
+ [[105.5,-6.5],[114.5,-7.5],[114,-8.5],[106,-7.5]],
+ [[119,-1],[121,1],[125,1.5],[121,-3],[123,-5],[120,-5.5]],
+ [[131,-1],[135,-3.5],[138,-1.8],[145,-4.5],[147.5,-6],[150.5,-10.5],[146,-8],[143,-9],[138,-8.3],[138,-5],[133,-4]],
+ [[120,18.5],[122,18],[122,14],[124,13],[120.5,14]],
+ [[122,7],[126,8],[126,6.5],[123,6.5]],
+ [[80,9.5],[81.8,7.5],[80.5,6],[79.8,8]],
+ [[120.2,23],[121.8,25],[121.5,22]],
+ // Oceania
+ [[114,-22],[122,-18],[126,-14],[130,-12],[132,-11.5],[136,-12],[136.5,-15],[140,-17.5],[142,-10.8],[145,-15],[146.5,-19],[150,-22.5],[153,-26],[153,-31],[150,-37],[146,-39],[141,-38],[138,-35],[135.5,-34.7],[131,-31.5],[124,-33.5],[118,-35],[115,-34],[115.5,-31],[113.5,-26]],
+ [[145,-41],[148,-41],[147,-43.5]],
+ [[173,-35],[178,-37.5],[175,-41.5],[174.5,-39]],
+ [[172.5,-40.5],[174,-41.5],[171,-44.5],[169,-46.5],[166.5,-46],[170.5,-43]],
+];
+const WATER=[
+ [[28,41.5],[28,45],[31,46.5],[35,45.5],[38,47],[41.5,42],[41.5,41],[36,41.5],[31,41.1]],
+ [[47,45],[53,47],[53.5,40.5],[54,37],[50,37],[49,40.5],[47,43]],
+ [[-92,49],[-85,49],[-80,46],[-83,42],[-90,47]],
+];
+const MW=1440, MH=720;
+const mc=document.createElement('canvas'); mc.width=MW; mc.height=MH;
+const mx=mc.getContext('2d'); mx.fillStyle='#000'; mx.fillRect(0,0,MW,MH);
+const poly=(pts,col)=>{mx.fillStyle=col;mx.beginPath();pts.forEach((p,i)=>{const x=(p[0]+180)*4,y=(90-p[1])*4;i?mx.lineTo(x,y):mx.moveTo(x,y)});mx.closePath();mx.fill()};
+LAND.forEach(p=>poly(p,'#fff')); WATER.forEach(p=>poly(p,'#000'));
+const mask=mx.getImageData(0,0,MW,MH).data;
+const isLand=(lat,lon)=>{const x=Math.min(MW-1,Math.max(0,Math.floor((lon+180)*4))),y=Math.min(MH-1,Math.max(0,Math.floor((90-lat)*4)));return mask[(y*MW+x)*4]>128};
+
+/* ---------- phrases by region ---------- */
+const R=(a)=>a[(Math.random()*a.length)|0];
+const NA_US=['I love you','I love you','I love you','I love you','I love you','Techihila','Kisakihitin','Gizaagi\'in','Gvgeyu\'i','Ayóo\'áníínísh\'ní','I love you'];
+function phrase(lat,lon){
+  if(lon<-30&&lon>-170&&lat>12){
+    if(lat>58&&lon>-75&&lon<-15) return R(['Asavakit','Asavakit','I love you']);
+    if(lat<24) return R(['Te amo','Te amo','Te amo','Te quiero','Te amo','Mi amor']);
+    if(lat<30&&lon<-95) return R(['Te amo','Te quiero','I love you']);
+    return R(NA_US);
+  }
+  if(lon<-30&&lon>-85&&lat<=12){
+    if(lon>-58&&lon<-53&&lat>1&&lat<6) return 'Mi lobi yu';
+    if(lon>-60) return R(['Eu te amo','Eu te amo','Te amo','Eu te amo','Te amo','我爱你']);
+    return R(['Te amo','Te amo','Te quiero','Te amo','Te amo']);
+  }
+  if(lon>=-25&&lon<=60&&lat>=-36&&lat<=37&&!(lat>30&&lon>34&&lon<60)&&!(lat>12&&lon>34&&lon<60)){
+    if(lat>16) return R(['أحبك','Ana bahebak','أحبك','Nakupenda']);
+    if(lat>-5&&lon<15) return R(['Mo nifẹ rẹ','Ina son ka','Je t\'aime','Nakolingi yo','Nakupenda']);
+    if(lon>30&&lat>0) return R(['Nakupenda','Nakupenda','እወድሻለሁ','Nakupenda']);
+    if(lon>42&&lat<-12) return 'Tiako ianao';
+    return R(['Ek is lief vir jou','Ndiyakuthanda','Ke a go rata','Ngiyakuthanda','Ndinokuda','Nakupenda']);
+  }
+  if(lat>=36&&lat<=72&&lon>=-12&&lon<=40){
+    if(lat>56&&lon<28&&lon>3) return R(['Jag älskar dig','Jeg elsker deg','Minä rakastan sinua','Jeg elsker dig']);
+    if(lat>50&&lon<2&&lon>-11) return R(['I love you','I love you','Rwy\'n dy garu','Tá grá agam duit']);
+    if(lat<44&&lon<4) return R(['Te quiero','Te amo','T\'estimo','Eu amo-te','Te quiero']);
+    if(lat<44&&lon<20&&lon>6) return R(['Ti amo','Ti amo','Te voeuri ben','Ti amo','Ti voglio bene']);
+    if(lon<8&&lat<51.5&&lat>43) return R(['Je t\'aime','Je t\'aime','Je t\'aime','T\'aimi']);
+    if(lat>=46&&lon<15&&lon>=5) return R(['Ich liebe dich','Ich liebe dich','Ich liebe dich','Ich hob di gern','Ik hou van jou']);
+    if(lon>=14&&lon<24&&lat>=48&&lat<55) return R(['Kocham cię','Kocham cię','Miluji tě','Ľúbim ťa']);
+    if(lat<48&&lon>=12&&lon<24) return R(['Volim te','Ljubim te','Szeretlek','Volim te','Ljubim te','Mi-amo']);
+    if(lon>=24&&lat<44) return R(['Σ\' αγαπώ','Seni seviyorum','Обичам те','Te iubesc']);
+    if(lon>=24&&lat<48) return R(['Te iubesc','Я тебе кохаю','Seni seviyorum']);
+    return R(['Я тебя люблю','Я тебя люблю','Я тебе кохаю','Мяне люблю']);
+  }
+  if(lat<-9&&lon>110&&lon<180) return R(['I love you','I love you','Aroha ana ahau ki a koe','I love you']);
+  if(lon>130&&lat<0) return R(['Mi laikim yu','Ou te alofa ia te oe','I love you']);
+  if(lon>=34&&lon<65&&lat<42&&lat>12) return R(['أحبك','أحبك','دوست دارم','Seni seviyorum','אני אוהב אותך','دوست دارم']);
+  if(lat>=50&&lon>=40) return R(['Я тебя люблю','Я тебя люблю','Би чамд хайртай','Я тебя люблю']);
+  if(lon>=40&&lon<80&&lat>=36) return R(['Men seni sevaman','Мен сені жақсы көремін','Men seni sevaman']);
+  if(lon>=60&&lon<=95&&lat<=36){
+    if(lon<74&&lat>24) return R(['میں تم سے پیار کرتا ہوں','دوست دارم','میں تم سے پیار کرتا ہوں']);
+    if(lat<10) return R(['ඔයාට ආදරෙයි','நான் உன்னை காதலிக்கிறேன்']);
+    if(lon>87&&lat<27) return R(['আমি তোমাকে ভালোবাসি','আমি তোমাকে ভালোবাসি','मैं तुमसे प्यार करता हूँ']);
+    return R(['मैं तुमसे प्यार करता हूँ','मैं तुमसे प्यार करता हूँ','मैं तुमसे प्यार करता हूँ','நான் உன்னை காதலிக்கிறேன்','मला तुझ्यावर प्रेम आहे']);
+  }
+  if(lon>=124&&lon<131&&lat>33) return '사랑해';
+  if(lon>=129&&lat>30&&lat<46) return R(['愛してる','愛してる','愛してる']);
+  if(lon>=75&&lon<125&&lat>=20&&lat<50) return R(['我爱你','我爱你','我爱你','我爱你','愛你']);
+  if(lat<24&&lon>=92&&lon<110){
+    if(lon<101&&lat>14) return R(['ချစ်တယ်','ကျွန်တော် မင်းကို ချစ်တယ်']);
+    if(lon>=102&&lat>10) return R(['Anh yêu em','Anh yêu em','ខ្ញុំស្រលាញ់អ្នក','ຂ້ອຍຮັກເຈົ້າ']);
+    return R(['ฉันรักเธอ','ฉันรักเธอ','ฉันรักคุณ','Saya cinta awak']);
+  }
+  if(lat<8&&lon>=95&&lon<130) return R(['Aku cinta kamu','Aku cinta kamu','Saya cinta kamu','Aku sayang kamu']);
+  if(lat>=5&&lat<20&&lon>=116&&lon<127) return R(['Mahal kita','Mahal kita','Iniibig kita']);
+  if(lat>=20&&lon>=100&&lon<130) return R(['我爱你','Anh yêu em']);
+  return 'I love you';
+}
+
+/* ---------- build sphere points ---------- */
+const pts=[]; const FR=.036;
+const PAL=['#ffe3ee','#ffc2d8','#ff8fb7','#ff5c98','#e6317a','#ff7bab','#f7c6da'];
+const FONT_I='italic 20px "Playfair Display",Georgia,"Times New Roman","Noto Sans",serif';
+const FONT_U='20px "Playfair Display",Georgia,"Times New Roman","Noto Sans",serif';
+function buildPts(){
+  const mctx=document.createElement('canvas').getContext('2d');
+  for(let lat=-60;lat<=82;lat+=FR/D){
+    const cl=Math.cos(lat*D); let lon=-180+Math.random()*8;
+    while(lon<180){
+      const up=Math.random()<.3?1:0, u=.9+Math.random()*.25;
+      if(!isLand(lat,lon)){lon+=1.2/Math.max(.25,cl);continue}
+      const txt=phrase(lat,lon); mctx.font=up?FONT_U:FONT_I;
+      const wd=(mctx.measureText(txt).width/20)*FR*u*1.18/Math.max(.2,cl)/D;
+      const la=lat*D, lo=(lon+wd/2)*D;
+      pts.push({lat:la,lon:lo,cl:Math.cos(la),sl:Math.sin(la),txt,col:PAL[(Math.random()*PAL.length)|0],u,
+        rot:(Math.random()-.5)*.06,ord:Math.random(),up});
+      lon+=wd;
+    }
+  }
+}
+// ocean grid dots
+const grid=[]; for(let la=-84;la<=84;la+=2.6){const cl=Math.cos(la*D),st=Math.max(2.6,2.6/cl);for(let lo=-180;lo<180;lo+=st){if(!isLand(la,lo))grid.push({lat:la*D,lon:lo*D,cl,sl:Math.sin(la*D),t:Math.random()<.25?1:0})}}
+
+/* ---------- camera timeline ---------- */
+function cam(t){
+  let lon,lat,zoom,ts=1;
+  lon=-45-5.6*Math.min(t,12); lat=(10+7*Math.sin(t*.35))*D;
+  zoom=1+.04*Math.sin(t*.5);
+  if(t>12){
+    const a=smooth((t-12)/4.8), z=smooth((t-13)/5.6);
+    const base=-45-5.6*12, tgt=12+0;           // Europe
+    lon=lerp(base,tgt+360*0,a)+ (a<1?0:0);
+    lat=lerp(lat,50*D,a); zoom=lerp(1,1.75,z);ts=lerp(1,2.4,z);
+  }
+  if(t>19){
+    const b=smooth((t-19)/3.2);
+    lon=lerp(12,80,b)+ (t-19)*0.9; lat=lerp(50*D,24*D,b); zoom=lerp(1.75,1.5,b);ts=lerp(2.4,1.9,b);
+  }
+  return {lon:lon*D,lat,zoom,ts};
+}
+
+/* ---------- canvas ---------- */
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+let W=0,H=0,dpr=1;
+function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr}
+addEventListener('resize',resize); resize();
+
+const el={sent:document.getElementById('sent'),lang:document.getElementById('lang'),time:document.getElementById('time'),
+  quote:document.getElementById('quote'),tabs:[0,1,2,3].map(i=>document.getElementById('t'+i))};
+let lastTab=-1;
+
+function frame(now){
+  const t=((now-t0)/1000)%DUR;
+  const c=cam(t);
+  const cx=W/2, cy=H*.46, Rr=Math.min(W*.98,H*.84)*.5*c.zoom;
+  const s0=Math.sin(c.lat), c0=Math.cos(c.lat);
+
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+
+  // globe disc
+  const dg=ctx.createRadialGradient(cx-Rr*.25,cy-Rr*.25,Rr*.1,cx,cy,Rr);
+  dg.addColorStop(0,'#150a18'); dg.addColorStop(1,'#07040a');
+  ctx.fillStyle=dg; ctx.beginPath(); ctx.arc(cx,cy,Rr,0,TAU); ctx.fill();
+
+  const prog=smooth((t-1.0)/5.8);               // words reveal
+  const landA=t<1.6?smooth(t/1.0):1;
+  const quoteK=smooth((t-19.4)/1.2);
+  const isQ=t>=19.4;
+
+  // ocean grid
+  for(let i=0;i<grid.length;i++){
+    const g=grid[i], d=g.lon-c.lon, cd=Math.cos(d);
+    const z=s0*g.sl+c0*g.cl*cd; if(z<.03) continue;
+    const x=cx+Rr*g.cl*Math.sin(d), y=cy-Rr*(c0*g.sl-s0*g.cl*cd);
+    if(x<-4||x>W+4||y<-4||y>H+4) continue;
+    ctx.globalAlpha=(.28+.5*quoteK)*landA*Math.min(1,z*2);
+    ctx.fillStyle=g.t?'#6fe3ff':'#7d7396';
+    const sz=Math.max(1,Rr*.0042*(g.t?1.3:1));
+    ctx.fillRect(x-sz/2,y-sz/2,sz,sz);
+  }
+
+  // land dots + words
+  let curFont='';
+  const kBase=Rr*FR/20*c.ts, keep=1/(c.ts*c.ts*.85+.15), wordsOn=t>.9;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  for(let i=0;i<pts.length;i++){
+    const p=pts[i], d=p.lon-c.lon, cd=Math.cos(d), sd=Math.sin(d);
+    const z=s0*p.sl+c0*p.cl*cd; if(z<.04) continue;
+    const x=cx+Rr*p.cl*sd, y=cy-Rr*(c0*p.sl-s0*p.cl*cd);
+    if(x<-60||x>W+60||y<-60||y>H+60) continue;
+    const zf=Math.pow(Math.min(1,z*1.4),.7);
+    // dot
+    ctx.globalAlpha=landA*(.55-.45*prog)*zf;
+    ctx.fillStyle='#ff5c98';
+    const ds=Math.max(1.2,Rr*.005); ctx.fillRect(x-ds/2,y-ds/2,ds,ds);
+    if(!wordsOn) continue;
+    const rv=clamp((prog*1.2-p.ord)*7);
+    if(rv<=0||p.ord>keep) continue;
+    ctx.globalAlpha=rv*zf*(isQ?.55:1)*(.55+.45*zf);
+    const f=p.up?FONT_U:FONT_I; if(f!==curFont){ctx.font=f;curFont=f}
+    ctx.fillStyle=p.col;
+    // tangent basis (east / north) projected to screen
+    const ex=cd, ey=s0*sd;                         // east (math coords)
+    const nx=-p.sl*sd, ny=c0*p.cl+s0*p.sl*cd;      // north
+    const k=kBase*p.u;
+    ctx.setTransform(dpr*ex*k,-dpr*ey*k,-dpr*nx*k,dpr*ny*k,dpr*x,dpr*y);
+    ctx.rotate(p.rot);
+    ctx.fillText(p.txt,0,0);
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  // rim glow
+  const ga=clamp(1.15-(c.zoom-1)*.55);
+  if(ga>0){
+    const rg=ctx.createRadialGradient(cx,cy,Rr*.8,cx,cy,Rr*1.06);
+    rg.addColorStop(0,'rgba(255,60,140,0)');
+    rg.addColorStop(.5,'rgba(255,60,140,.14)');
+    rg.addColorStop(.78,'rgba(255,110,175,.75)');
+    rg.addColorStop(.8,'rgba(255,170,210,.95)');
+    rg.addColorStop(.9,'rgba(255,70,150,.22)');
+    rg.addColorStop(1,'rgba(255,60,140,0)');
+    ctx.globalAlpha=ga; ctx.fillStyle=rg; ctx.fillRect(0,0,W,H);
+  }
+  // soft vignette
+  ctx.globalAlpha=1;
+  const vg=ctx.createRadialGradient(cx,cy,Math.min(W,H)*.35,cx,cy,Math.max(W,H)*.78);
+  vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+  // loop fade
+  const fade=t<.7?1-smooth(t/.7):(t>DUR-.6?smooth((t-(DUR-.6))/.6):0);
+  if(fade>0){ctx.globalAlpha=fade;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
+
+  // HUD
+  const hp=1-Math.pow(1-clamp(t/7.5),4);
+  el.sent.textContent=Math.round(23733*hp).toLocaleString('en-US');
+  el.lang.textContent=Math.round(189*hp);
+  el.quote.style.opacity=quoteK;
+  const m=Math.floor(t);
+  el.time.textContent='00:'+String(m).padStart(2,'0')+' / 00:24';
+  const tab=t<1.5?0:t<12?1:t<19?2:3;
+  if(tab!==lastTab){el.tabs.forEach((e,i)=>e.classList.toggle('on',i===tab));lastTab=tab}
+  requestAnimationFrame(frame);
+}
+let t0=performance.now();
+Promise.race([document.fonts.load(FONT_I,'Te amo'),new Promise(r=>setTimeout(r,1500))]).then(()=>{buildPts();pts.sort((a,b)=>a.up-b.up);t0=performance.now();requestAnimationFrame(frame)});
+})();
+</script>
+</body>
+</html>
